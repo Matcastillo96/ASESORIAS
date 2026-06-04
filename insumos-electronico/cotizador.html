@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador – Insumos Electrónicos SRL</title>
+  <meta name="description" content="Cotizador online de componentes electrónicos. Calculá tu pedido con precios de referencia, descuentos por volumen e IVA incluido.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Variables ─────────────────────────────────────────────────────── */
+    :root {
+      --blue:        #1D4ED8;
+      --blue-dark:   #1E3A8A;
+      --blue-light:  #DBEAFE;
+      --blue-mid:    #3B82F6;
+      --navy:        #0F172A;
+      --body:        #334155;
+      --muted:       #64748B;
+      --muted-lt:    #94A3B8;
+      --border:      #E2E8F0;
+      --border-dark: #CBD5E1;
+      --bg:          #F8FAFC;
+      --white:       #FFFFFF;
+      --yellow:      #F59E0B;
+      --yellow-lt:   #FEF3C7;
+      --green:       #10B981;
+      --green-lt:    #D1FAE5;
+      --red:         #EF4444;
+      --red-lt:      #FEE2E2;
+
+      --font-display: 'Barlow Condensed', Impact, sans-serif;
+      --font-body:    'DM Sans', -apple-system, sans-serif;
+      --font-mono:    'IBM Plex Mono', 'DM Mono', ui-monospace, monospace;
+
+      --r:    6px;
+      --r-lg: 12px;
+      --r-xl: 16px;
+
+      --shadow-sm: 0 1px 2px rgba(15,23,42,.06);
+      --shadow:    0 4px 14px rgba(15,23,42,.08);
+      --shadow-lg: 0 14px 40px rgba(15,23,42,.14);
+      --shadow-blue: 0 12px 32px rgba(29,78,216,.18);
+
+      --circuit-grid: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231D4ED8' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M0 20h40M20 0v40'/%3E%3C/g%3E%3C/svg%3E");
+      --blueprint: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231D4ED8' stroke-opacity='0.05'%3E%3Cpath stroke-width='0.5' d='M0 10h80M0 20h80M0 30h80M0 40h80M0 50h80M0 60h80M0 70h80M10 0v80M20 0v80M30 0v80M40 0v80M50 0v80M60 0v80M70 0v80'/%3E%3Cpath stroke-width='1' stroke-opacity='0.08' d='M0 40h80M40 0v80'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* ── Reset ─────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--body); background: var(--bg); overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button { font-family: var(--font-body); cursor: pointer; border: none; }
+    ul { list-style: none; }
+    input, select, textarea { font-family: var(--font-body); }
+    ::selection { background: var(--blue); color: #fff; }
+
+    /* ── Topbar ─────────────────────────────────────────────────────────── */
+    .topbar {
+      background: var(--blue); color: rgba(255,255,255,.9);
+      font-size: 12.5px; font-weight: 500; padding: 7px 0; text-align: center;
+    }
+    .topbar .container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .topbar a { color: rgba(255,255,255,.85); text-decoration: underline; text-underline-offset: 2px; }
+    .topbar a:hover { color: #fff; }
+    .topbar-left { display: flex; align-items: center; gap: 20px; }
+    .topbar-sep { opacity: .4; }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .topbar-badge { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.2); border-radius: 20px; padding: 2px 10px; white-space: nowrap; }
+
+    /* ── Navbar ─────────────────────────────────────────────────────────── */
+    .navbar { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); height: 64px; }
+    .navbar .container { height: 100%; display: flex; align-items: center; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .nav-logo { display: flex; align-items: center; gap: 10px; }
+    .nav-logo-icon { width: 34px; height: 34px; border-radius: 8px; background: var(--blue); display: flex; align-items: center; justify-content: center; }
+    .nav-logo-icon svg { color: white; }
+    .nav-logo-text { line-height: 1.2; }
+    .nav-logo-name { font-family: var(--font-display); font-size: 17px; font-weight: 900; color: var(--navy); letter-spacing: -.01em; }
+    .nav-logo-srl { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: .05em; }
+    .nav-breadcrumb { display: flex; align-items: center; gap: 8px; margin-left: 24px; font-size: 13px; color: var(--muted); }
+    .nav-breadcrumb a { color: var(--blue); }
+    .nav-breadcrumb a:hover { text-decoration: underline; }
+    .nav-breadcrumb svg { opacity: .45; }
+    .nav-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .nav-currency { display: flex; gap: 2px; background: var(--bg); border-radius: var(--r); border: 1px solid var(--border); padding: 3px; }
+    .currency-btn { font-size: 12px; font-weight: 600; color: var(--muted); padding: 3px 8px; border-radius: 4px; background: transparent; transition: all .1s; }
+    .currency-btn.active { background: var(--white); color: var(--blue); box-shadow: var(--shadow-sm); }
+    .btn { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: var(--r); transition: all .18s cubic-bezier(.16,1,.3,1); }
+    .btn-primary { background: var(--blue); color: var(--white); box-shadow: 0 1px 2px rgba(29,78,216,.3); }
+    .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: var(--shadow-blue); }
+    .btn-outline { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); }
+    .btn-outline:hover { background: var(--blue); color: #fff; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-green:hover { background: #047857; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(5,150,105,.25); }
+    .btn-sm { padding: 6px 14px; font-size: 13px; }
+    .btn svg { transition: transform .18s; }
+    .btn:hover svg { transform: translateX(2px); }
+
+    /* ── Page Hero ───────────────────────────────────────────────────────── */
+    .page-hero {
+      background: var(--navy); background-image: var(--blueprint);
+      border-bottom: 2px solid var(--blue);
+      padding: 40px 0 32px;
+      position: relative; overflow: hidden;
+    }
+    .page-hero::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(29,78,216,.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .page-hero .container { position: relative; z-index: 1; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--blue-mid); border: 1px solid rgba(59,130,246,.35);
+      background: rgba(59,130,246,.1); border-radius: 4px; padding: 4px 10px;
+      margin-bottom: 14px;
+    }
+    .hero-tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; display: inline-block; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
+    .page-hero h1 { font-family: var(--font-display); font-size: clamp(28px,5vw,46px); font-weight: 900; color: #fff; letter-spacing: -.01em; line-height: 1.05; margin-bottom: 10px; }
+    .page-hero p { font-size: 15px; color: rgba(255,255,255,.6); max-width: 560px; }
+    .hero-meta { display: flex; align-items: center; gap: 24px; margin-top: 20px; }
+    .hero-meta-item { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; color: rgba(255,255,255,.5); letter-spacing: .04em; }
+    .hero-meta-item span { color: rgba(255,255,255,.85); font-weight: 600; }
+    .discount-ribbon {
+      position: absolute; right: 24px; bottom: 28px; z-index: 1;
+      background: rgba(17,24,39,.8); border: 1px solid rgba(59,130,246,.3);
+      border-radius: var(--r-lg); padding: 14px 18px;
+      backdrop-filter: blur(8px);
+    }
+    .ribbon-label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,.4); margin-bottom: 8px; }
+    .ribbon-tiers { display: flex; gap: 10px; }
+    .ribbon-tier { text-align: center; }
+    .ribbon-tier-qty { font-family: var(--font-mono); font-size: 10px; color: rgba(255,255,255,.5); }
+    .ribbon-tier-disc { font-family: var(--font-display); font-size: 16px; font-weight: 800; color: var(--green); }
+
+    /* ── Main Layout ─────────────────────────────────────────────────────── */
+    .cotizador-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 24px;
+      padding: 28px 0 60px;
+      align-items: start;
+    }
+
+    /* ── Panel: shared ───────────────────────────────────────────────────── */
+    .panel {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--r-xl); overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .panel-title {
+      font-family: var(--font-display); font-size: 17px; font-weight: 800;
+      color: var(--navy); letter-spacing: -.01em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel-title svg { color: var(--blue); }
+    .panel-body { padding: 20px; }
+
+    /* ── Search & Filter ─────────────────────────────────────────────────── */
+    .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .search-wrap {
+      flex: 1; position: relative;
+    }
+    .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted-lt); pointer-events: none; }
+    .search-input {
+      width: 100%; height: 38px; padding: 0 12px 0 36px;
+      border: 1.5px solid var(--border); border-radius: var(--r);
+      font-size: 13.5px; color: var(--navy); background: var(--white);
+      transition: border-color .15s;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+    .search-input::placeholder { color: var(--muted-lt); }
+    .filter-select {
+      height: 38px; padding: 0 12px; border: 1.5px solid var(--border);
+      border-radius: var(--r); font-size: 13px; color: var(--body);
+      background: var(--white); cursor: pointer; outline: none;
+      transition: border-color .15s; appearance: none;
+      padding-right: 30px;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+    }
+    .filter-select:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+
+    /* ── Category Tabs ───────────────────────────────────────────────────── */
+    .cat-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+    .cat-tab {
+      font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 20px;
+      background: var(--bg); border: 1.5px solid var(--border); color: var(--muted);
+      cursor: pointer; transition: all .12s; white-space: nowrap;
+    }
+    .cat-tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .cat-tab:hover:not(.active) { border-color: var(--blue-mid); color: var(--blue); }
+
+    /* ── Product List ────────────────────────────────────────────────────── */
+    .product-list { display: flex; flex-direction: column; gap: 8px; max-height: 540px; overflow-y: auto; padding-right: 2px; }
+    .product-list::-webkit-scrollbar { width: 5px; }
+    .product-list::-webkit-scrollbar-track { background: var(--bg); border-radius: 4px; }
+    .product-list::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 4px; }
+
+    .product-card {
+      display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+      padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: var(--r-lg); background: var(--white);
+      transition: all .15s; cursor: default;
+    }
+    .product-card:hover { border-color: var(--blue-mid); box-shadow: 0 2px 12px rgba(29,78,216,.08); }
+    .product-card.in-quote { border-color: var(--green); background: rgba(16,185,129,.03); }
+    .product-info { min-width: 0; }
+    .product-code {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      color: var(--blue); letter-spacing: .03em; display: flex; align-items: center; gap: 6px;
+    }
+    .product-code .stock-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .product-code .stock-dot.low { background: var(--yellow); }
+    .product-code .stock-dot.out { background: var(--red); }
+    .product-name { font-size: 13.5px; font-weight: 600; color: var(--navy); margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .product-meta { display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
+    .product-spec { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; }
+    .product-cat-badge { font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--bg); border-radius: 4px; padding: 1px 6px; border: 1px solid var(--border); }
+    .product-price-col { text-align: right; flex-shrink: 0; }
+    .product-price { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--navy); white-space: nowrap; }
+    .product-price-usd { font-family: var(--font-mono); font-size: 11px; color: var(--muted-lt); margin-bottom: 6px; white-space: nowrap; }
+    .add-btn {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--blue-light); color: var(--blue);
+      border: none; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .12s; flex-shrink: 0;
+      font-size: 20px; line-height: 1;
+    }
+    .add-btn:hover { background: var(--blue); color: #fff; transform: scale(1.08); }
+    .add-btn.added { background: var(--green-lt); color: var(--green); }
+
+    .no-results {
+      text-align: center; padding: 40px 20px; color: var(--muted);
+      font-size: 14px;
+    }
+    .no-results svg { margin: 0 auto 12px; opacity: .3; }
+
+    /* ── Quote Panel ─────────────────────────────────────────────────────── */
+    .quote-panel { position: sticky; top: 88px; }
+
+    /* ── Quote Items ─────────────────────────────────────────────────────── */
+    .quote-items { display: flex; flex-direction: column; gap: 10px; padding: 16px; max-height: 320px; overflow-y: auto; }
+    .quote-items::-webkit-scrollbar { width: 5px; }
+    .quote-items::-webkit-scrollbar-track { background: var(--bg); border-radius: 4px; }
+    .quote-items::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 4px; }
+
+    .quote-empty {
+      text-align: center; padding: 36px 20px; color: var(--muted-lt);
+    }
+    .quote-empty svg { margin: 0 auto 10px; opacity: .3; }
+    .quote-empty p { font-size: 13px; }
+
+    .quote-item {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 11px 12px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--r-lg);
+      animation: slideIn .18s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+    .qi-info { flex: 1; min-width: 0; }
+    .qi-code { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--blue); }
+    .qi-name { font-size: 12.5px; font-weight: 600; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qi-unit-price { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .qi-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-btn {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--border); color: var(--body);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; line-height: 1; font-weight: 700;
+      transition: all .1s; user-select: none;
+    }
+    .qty-btn:hover { background: var(--blue); color: #fff; }
+    .qty-val {
+      font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+      color: var(--navy); min-width: 26px; text-align: center;
+    }
+    .qi-subtotal { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--navy); text-align: right; flex-shrink: 0; min-width: 80px; }
+    .qi-subtotal .disc-badge { font-size: 10px; font-weight: 600; color: var(--green); background: var(--green-lt); border-radius: 4px; padding: 1px 5px; display: block; text-align: center; margin-top: 2px; }
+    .qi-remove { width: 22px; height: 22px; border-radius: 5px; background: transparent; color: var(--muted-lt); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: all .1s; }
+    .qi-remove:hover { background: var(--red-lt); color: var(--red); }
+
+    /* ── Totals ──────────────────────────────────────────────────────────── */
+    .totals-section { padding: 16px 20px; border-top: 1px solid var(--border); }
+    .totals-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 13.5px; }
+    .totals-row.subtotal { color: var(--muted); }
+    .totals-row.discount { color: var(--green); font-weight: 600; }
+    .totals-row.iva { color: var(--muted); }
+    .totals-row.total-final {
+      margin-top: 10px; padding-top: 12px; border-top: 2px solid var(--navy);
+      font-weight: 700; color: var(--navy); font-size: 16px;
+    }
+    .totals-row.total-final .amount { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--blue); }
+    .totals-row .amount { font-family: var(--font-mono); font-weight: 600; }
+    .totals-row.total-usd { color: var(--muted); font-size: 12px; padding-top: 4px; }
+    .totals-row.total-usd .amount { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--muted); }
+
+    .iva-toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 20px; border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .iva-toggle-row label { font-size: 13px; font-weight: 600; color: var(--body); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .toggle-switch { position: relative; width: 36px; height: 20px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track { position: absolute; inset: 0; border-radius: 20px; background: var(--border-dark); cursor: pointer; transition: background .15s; }
+    .toggle-track::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+    .toggle-switch input:checked + .toggle-track { background: var(--blue); }
+    .toggle-switch input:checked + .toggle-track::after { transform: translateX(16px); }
+    .iva-amount { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); }
+
+    /* ── Exchange rate ───────────────────────────────────────────────────── */
+    .exchange-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .exchange-row label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
+    .exchange-input {
+      width: 80px; height: 28px; padding: 0 8px;
+      border: 1.5px solid var(--border); border-radius: var(--r);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--navy);
+      background: var(--white); text-align: right; outline: none;
+      transition: border-color .15s;
+    }
+    .exchange-input:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+    .exchange-note { font-size: 11px; color: var(--muted-lt); flex: 1; text-align: right; }
+
+    /* ── Contact Section ─────────────────────────────────────────────────── */
+    .contact-section { padding: 16px 20px; border-top: 1px solid var(--border); }
+    .contact-section h4 { font-family: var(--font-display); font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: -.01em; margin-bottom: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-label { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .03em; }
+    .form-input, .form-textarea {
+      height: 36px; padding: 0 12px;
+      border: 1.5px solid var(--border); border-radius: var(--r);
+      font-size: 13.5px; color: var(--navy); background: var(--white); outline: none;
+      transition: border-color .15s;
+    }
+    .form-input:focus, .form-textarea:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+    .form-textarea { height: 70px; padding: 10px 12px; resize: none; }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--muted-lt); }
+
+    /* ── WhatsApp Button ─────────────────────────────────────────────────── */
+    .wa-section { padding: 14px 20px 20px; border-top: 1px solid var(--border); }
+    .wa-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 14px 20px; border-radius: var(--r-lg);
+      background: #25D366; color: #fff; font-size: 15px; font-weight: 700;
+      border: none; cursor: pointer; transition: all .18s cubic-bezier(.16,1,.3,1);
+      box-shadow: 0 4px 16px rgba(37,211,102,.3);
+    }
+    .wa-btn:hover { background: #1ebe5a; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(37,211,102,.4); }
+    .wa-btn:disabled { background: var(--border-dark); color: var(--muted); cursor: not-allowed; transform: none; box-shadow: none; }
+    .wa-hint { font-size: 11.5px; color: var(--muted-lt); text-align: center; margin-top: 8px; }
+    .wa-hint strong { color: var(--muted); }
+
+    /* ── Clear button ─────────────────────────────────────────────────────── */
+    .clear-btn {
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      background: none; border: none; cursor: pointer; padding: 4px 8px;
+      border-radius: var(--r); transition: all .12s;
+    }
+    .clear-btn:hover { background: var(--red-lt); color: var(--red); }
+
+    /* ── Footer ──────────────────────────────────────────────────────────── */
+    .site-footer {
+      background: var(--navy); padding: 28px 0;
+      border-top: 1px solid rgba(255,255,255,.06); margin-top: 0;
+    }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .footer-copy { font-size: 12.5px; color: rgba(255,255,255,.4); }
+    .footer-copy a { color: rgba(255,255,255,.65); text-decoration: underline; text-underline-offset: 2px; }
+    .footer-copy a:hover { color: #fff; }
+    .footer-back { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px; transition: color .12s; }
+    .footer-back:hover { color: #fff; }
+
+    /* ── FAB ─────────────────────────────────────────────────────────────── */
+    .fab {
+      position: fixed; bottom: 24px; right: 24px; z-index: 200;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #25D366; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 20px rgba(37,211,102,.45); transition: all .2s;
+    }
+    .fab:hover { transform: scale(1.1); box-shadow: 0 10px 30px rgba(37,211,102,.55); }
+
+    /* ── Preview modal ───────────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(15,23,42,.7); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--white); border-radius: var(--r-xl);
+      max-width: 560px; width: 100%; max-height: 80vh; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 30px 80px rgba(15,23,42,.35);
+      transform: translateY(12px) scale(.97); transition: transform .2s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+    .modal-head h3 { font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--navy); }
+    .modal-close { width: 30px; height: 30px; border-radius: 8px; background: var(--bg); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted); transition: all .1s; }
+    .modal-close:hover { background: var(--red-lt); color: var(--red); }
+    .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+    .preview-code { font-family: var(--font-mono); font-size: 12.5px; background: var(--navy); color: #93c5fd; padding: 16px; border-radius: var(--r-lg); white-space: pre-wrap; word-break: break-all; line-height: 1.6; overflow-x: auto; }
+    .modal-foot { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* ── Responsive ──────────────────────────────────────────────────────── */
+    @media (max-width: 960px) {
+      .cotizador-layout { grid-template-columns: 1fr; }
+      .quote-panel { position: static; }
+      .discount-ribbon { display: none; }
+      .topbar { display: none; }
+    }
+    @media (max-width: 600px) {
+      .hero-meta { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+      .page-hero h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="container">
+    <div class="topbar-left">
+      <span>📞 <a href="tel:+541149317898">011 4931-7898/99</a></span>
+      <span class="topbar-sep">|</span>
+      <span>✉️ <a href="mailto:ventas@insumoselectronicossrl.com.ar">ventas@insumoselectronicossrl.com.ar</a></span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-badge">30K+ referencias en stock</span>
+    </div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-name">Insumos Electrónicos</div>
+        <div class="nav-logo-srl">SRL · Buenos Aires</div>
+      </div>
+    </a>
+    <div class="nav-breadcrumb">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      <span>Cotizador de Componentes</span>
+    </div>
+    <div class="nav-actions">
+      <div class="nav-currency">
+        <button class="currency-btn active" data-cur="ARS" onclick="setCurrency('ARS')">ARS</button>
+        <button class="currency-btn" data-cur="USD" onclick="setCurrency('USD')">USD</button>
+      </div>
+      <a href="index.html" class="btn btn-outline btn-sm">← Inicio</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="page-hero">
+  <div class="container">
+    <div class="hero-tag"><i></i> // COTIZADOR.v2 — PRECIOS DE REFERENCIA</div>
+    <h1>Cotizador de<br>Componentes</h1>
+    <p>Seleccioná los componentes, ingresá cantidades y recibí tu cotización completa con descuentos por volumen e IVA calculado automáticamente.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Respuesta: <span>24 h hábiles</span>
+      </div>
+      <div class="hero-meta-item">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Canal exclusivo: <span>WhatsApp</span>
+      </div>
+      <div class="hero-meta-item">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Precios: <span>USD · tipo de cambio configurable</span>
+      </div>
+    </div>
+    <div class="discount-ribbon">
+      <div class="ribbon-label">// DESC. POR VOLUMEN</div>
+      <div class="ribbon-tiers">
+        <div class="ribbon-tier"><div class="ribbon-tier-qty">1–9 u.</div><div class="ribbon-tier-disc">0%</div></div>
+        <div class="ribbon-tier"><div class="ribbon-tier-qty">10–49</div><div class="ribbon-tier-disc">5%</div></div>
+        <div class="ribbon-tier"><div class="ribbon-tier-qty">50–99</div><div class="ribbon-tier-disc">10%</div></div>
+        <div class="ribbon-tier"><div class="ribbon-tier-qty">100–499</div><div class="ribbon-tier-disc">15%</div></div>
+        <div class="ribbon-tier"><div class="ribbon-tier-qty">500+</div><div class="ribbon-tier-disc">20%</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="container">
+  <div class="cotizador-layout">
+
+    <!-- LEFT: catalog -->
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="7"/><rect x="15" y="3" width="7" height="7"/><rect x="15" y="14" width="7" height="7"/><rect x="2" y="14" width="7" height="7"/></svg>
+            Catálogo de Componentes
+          </div>
+          <span id="productCount" style="font-family:var(--font-mono);font-size:11px;color:var(--muted)"></span>
+        </div>
+        <div class="panel-body">
+          <div class="search-row">
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="search-input" id="searchInput" placeholder="Buscar por código, descripción o especificación…" oninput="filterProducts()">
+            </div>
+            <select class="filter-select" id="sortSelect" onchange="filterProducts()">
+              <option value="default">Orden: Predeterminado</option>
+              <option value="price-asc">Precio: menor a mayor</option>
+              <option value="price-desc">Precio: mayor a menor</option>
+              <option value="name">Nombre A–Z</option>
+            </select>
+          </div>
+          <div class="cat-tabs" id="catTabs"></div>
+          <div class="product-list" id="productList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: quote -->
+    <div class="quote-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            Presupuesto
+          </div>
+          <button class="clear-btn" id="clearBtn" onclick="clearQuote()">Limpiar ✕</button>
+        </div>
+
+        <!-- Quote items -->
+        <div id="quoteItemsWrap">
+          <div id="quoteEmpty" class="quote-empty">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <p>Tu presupuesto está vacío.<br>Agregá componentes del catálogo.</p>
+          </div>
+          <div class="quote-items" id="quoteItems" style="display:none"></div>
+        </div>
+
+        <!-- IVA toggle -->
+        <div class="iva-toggle-row">
+          <label>
+            <span class="toggle-switch">
+              <input type="checkbox" id="ivaToggle" checked onchange="recalculate()">
+              <span class="toggle-track"></span>
+            </span>
+            IVA 21%
+          </label>
+          <span class="iva-amount" id="ivaAmount">$ 0,00</span>
+        </div>
+
+        <!-- Exchange rate -->
+        <div class="exchange-row">
+          <label for="exchangeRate">TC USD/ARS</label>
+          <input type="number" class="exchange-input" id="exchangeRate" value="1225" min="1" step="1" oninput="recalculate()">
+          <span class="exchange-note">Ref. BNA</span>
+        </div>
+
+        <!-- Totals -->
+        <div class="totals-section" id="totalsSection">
+          <div class="totals-row subtotal">
+            <span>Subtotal</span>
+            <span class="amount" id="tSubtotal">$ 0,00</span>
+          </div>
+          <div class="totals-row discount" id="discountRow" style="display:none">
+            <span id="discountLabel">Descuento (5%)</span>
+            <span class="amount" id="tDiscount">–$ 0,00</span>
+          </div>
+          <div class="totals-row iva" id="ivaRow">
+            <span>IVA (21%)</span>
+            <span class="amount" id="tIva">$ 0,00</span>
+          </div>
+          <div class="totals-row total-final">
+            <span>TOTAL</span>
+            <span class="amount" id="tTotal">$ 0,00</span>
+          </div>
+          <div class="totals-row total-usd" id="totalUsdRow">
+            <span>≈ USD</span>
+            <span class="amount" id="tTotalUsd">USD 0,00</span>
+          </div>
+        </div>
+
+        <!-- Contact fields -->
+        <div class="contact-section">
+          <h4>// Datos de contacto</h4>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">Nombre *</label>
+              <input type="text" class="form-input" id="ctNombre" placeholder="Ej: Martín García">
+            </div>
+            <div class="form-field">
+              <label class="form-label">Empresa</label>
+              <input type="text" class="form-input" id="ctEmpresa" placeholder="Ej: Taller Electrónico">
+            </div>
+            <div class="form-field full">
+              <label class="form-label">Teléfono / WhatsApp *</label>
+              <input type="tel" class="form-input" id="ctTel" placeholder="+54 9 11 XXXX-XXXX">
+            </div>
+            <div class="form-field full">
+              <label class="form-label">Notas adicionales</label>
+              <textarea class="form-textarea" id="ctNotes" placeholder="Condiciones especiales, urgencia, lugar de entrega…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- WhatsApp button -->
+        <div class="wa-section">
+          <button class="wa-btn" id="waBtn" onclick="sendWhatsApp()" disabled>
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor"><path d="M16.002 2.667C8.636 2.667 2.667 8.636 2.667 16c0 2.347.621 4.548 1.701 6.459L2.667 29.333l7.103-1.674A13.28 13.28 0 0 0 16.002 29.333c7.364 0 13.333-5.97 13.333-13.333S23.366 2.667 16.002 2.667zm0 2.4c6.03 0 10.933 4.903 10.933 10.933S22.032 26.933 16.002 26.933a10.9 10.9 0 0 1-5.517-1.497l-.396-.24-4.216.994.959-4.13-.264-.41A10.89 10.89 0 0 1 5.069 16c0-6.03 4.903-10.933 10.933-10.933zm-3.13 5.333c-.197 0-.52.074-.792.37-.272.294-1.042 1.02-1.042 2.487 0 1.466 1.065 2.883 1.212 3.082.148.198 2.063 3.225 5.065 4.395.708.245 1.26.39 1.691.5.71.18 1.357.154 1.868.093.57-.067 1.754-.718 2.001-1.41.247-.693.247-1.287.173-1.41-.074-.12-.272-.198-.57-.346-.297-.148-1.754-.865-2.026-.964-.272-.099-.47-.148-.668.149-.198.297-.767.964-.94 1.162-.174.198-.347.223-.644.074-.297-.148-1.254-.462-2.388-1.474-.882-.787-1.477-1.758-1.651-2.055-.173-.297-.018-.458.13-.606.134-.133.297-.346.446-.52.148-.173.198-.297.297-.495.099-.198.05-.37-.025-.52-.074-.148-.668-1.618-.915-2.216-.24-.58-.484-.5-.668-.51l-.569-.011z"/></svg>
+            Enviar por WhatsApp
+          </button>
+          <div class="wa-hint" id="waHint">
+            Agregá al menos un producto y tu <strong>nombre + teléfono</strong> para continuar.
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview button -->
+      <div style="text-align:center;margin-top:10px;">
+        <button onclick="openPreview()" class="btn btn-outline btn-sm" id="previewBtn" disabled style="width:100%;justify-content:center;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Ver mensaje completo
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-copy">
+        © 2025 Insumos Electrónicos SRL · <a href="mailto:ventas@insumoselectronicossrl.com.ar">ventas@insumoselectronicossrl.com.ar</a> · CABA, Argentina
+      </div>
+      <a href="index.html" class="footer-back">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Volver al inicio
+      </a>
+    </div>
+  </div>
+</footer>
+
+<!-- FAB WhatsApp -->
+<a href="https://wa.me/541149317898" target="_blank" class="fab" title="Consultanos por WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 32 32" fill="white"><path d="M16.002 2.667C8.636 2.667 2.667 8.636 2.667 16c0 2.347.621 4.548 1.701 6.459L2.667 29.333l7.103-1.674A13.28 13.28 0 0 0 16.002 29.333c7.364 0 13.333-5.97 13.333-13.333S23.366 2.667 16.002 2.667zm0 2.4c6.03 0 10.933 4.903 10.933 10.933S22.032 26.933 16.002 26.933a10.9 10.9 0 0 1-5.517-1.497l-.396-.24-4.216.994.959-4.13-.264-.41A10.89 10.89 0 0 1 5.069 16c0-6.03 4.903-10.933 10.933-10.933zm-3.13 5.333c-.197 0-.52.074-.792.37-.272.294-1.042 1.02-1.042 2.487 0 1.466 1.065 2.883 1.212 3.082.148.198 2.063 3.225 5.065 4.395.708.245 1.26.39 1.691.5.71.18 1.357.154 1.868.093.57-.067 1.754-.718 2.001-1.41.247-.693.247-1.287.173-1.41-.074-.12-.272-.198-.57-.346-.297-.148-1.754-.865-2.026-.964-.272-.099-.47-.148-.668.149-.198.297-.767.964-.94 1.162-.174.198-.347.223-.644.074-.297-.148-1.254-.462-2.388-1.474-.882-.787-1.477-1.758-1.651-2.055-.173-.297-.018-.458.13-.606.134-.133.297-.346.446-.52.148-.173.198-.297.297-.495.099-.198.05-.37-.025-.52-.074-.148-.668-1.618-.915-2.216-.24-.58-.484-.5-.668-.51l-.569-.011z"/></svg>
+</a>
+
+<!-- Preview Modal -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Vista previa del mensaje</h3>
+      <button class="modal-close" onclick="closePreview()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <pre class="preview-code" id="previewText"></pre>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closePreview()" class="btn btn-outline btn-sm">Cerrar</button>
+      <button onclick="sendWhatsApp()" class="btn btn-green btn-sm">
+        <svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><path d="M16.002 2.667C8.636 2.667 2.667 8.636 2.667 16c0 2.347.621 4.548 1.701 6.459L2.667 29.333l7.103-1.674A13.28 13.28 0 0 0 16.002 29.333c7.364 0 13.333-5.97 13.333-13.333S23.366 2.667 16.002 2.667zm0 2.4c6.03 0 10.933 4.903 10.933 10.933S22.032 26.933 16.002 26.933a10.9 10.9 0 0 1-5.517-1.497l-.396-.24-4.216.994.959-4.13-.264-.41A10.89 10.89 0 0 1 5.069 16c0-6.03 4.903-10.933 10.933-10.933zm-3.13 5.333c-.197 0-.52.074-.792.37-.272.294-1.042 1.02-1.042 2.487 0 1.466 1.065 2.883 1.212 3.082.148.198 2.063 3.225 5.065 4.395.708.245 1.26.39 1.691.5.71.18 1.357.154 1.868.093.57-.067 1.754-.718 2.001-1.41.247-.693.247-1.287.173-1.41-.074-.12-.272-.198-.57-.346-.297-.148-1.754-.865-2.026-.964-.272-.099-.47-.148-.668.149-.198.297-.767.964-.94 1.162-.174.198-.347.223-.644.074-.297-.148-1.254-.462-2.388-1.474-.882-.787-1.477-1.758-1.651-2.055-.173-.297-.018-.458.13-.606.134-.133.297-.346.446-.52.148-.173.198-.297.297-.495.099-.198.05-.37-.025-.52-.074-.148-.668-1.618-.915-2.216-.24-.58-.484-.5-.668-.51l-.569-.011z"/></svg>
+        Abrir WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Product Catalog ─────────────────────────────────────────────────────────
+const CATALOG = [
+  // Transistores BJT
+  { id:'2N3904', name:'Transistor NPN 2N3904', cat:'Transistores', specs:['NPN','40V','200mA'], usdPrice:0.15, stock:'ok' },
+  { id:'2N3906', name:'Transistor PNP 2N3906', cat:'Transistores', specs:['PNP','40V','200mA'], usdPrice:0.16, stock:'ok' },
+  { id:'TIP41C', name:'Transistor NPN TIP41C', cat:'Transistores', specs:['NPN','100V','6A'], usdPrice:0.55, stock:'ok' },
+  { id:'TIP42C', name:'Transistor PNP TIP42C', cat:'Transistores', specs:['PNP','100V','6A'], usdPrice:0.58, stock:'ok' },
+  { id:'TIP120', name:'Transistor Darlington TIP120', cat:'Transistores', specs:['NPN','60V','5A'], usdPrice:0.65, stock:'ok' },
+  { id:'BD139', name:'Transistor NPN BD139', cat:'Transistores', specs:['NPN','80V','1.5A'], usdPrice:0.22, stock:'ok' },
+  { id:'BC547', name:'Transistor NPN BC547', cat:'Transistores', specs:['NPN','45V','100mA'], usdPrice:0.12, stock:'ok' },
+  // MOSFETs
+  { id:'IRF3205', name:'MOSFET N-CH IRF3205', cat:'MOSFET/IGBT', specs:['N-CH','55V','110A'], usdPrice:2.50, stock:'ok' },
+  { id:'IRF840', name:'MOSFET N-CH IRF840', cat:'MOSFET/IGBT', specs:['N-CH','500V','8A'], usdPrice:1.85, stock:'ok' },
+  { id:'IRF540', name:'MOSFET N-CH IRF540', cat:'MOSFET/IGBT', specs:['N-CH','100V','28A'], usdPrice:1.20, stock:'ok' },
+  { id:'IRF9540', name:'MOSFET P-CH IRF9540', cat:'MOSFET/IGBT', specs:['P-CH','100V','19A'], usdPrice:1.45, stock:'ok' },
+  { id:'IRFZ44N', name:'MOSFET N-CH IRFZ44N', cat:'MOSFET/IGBT', specs:['N-CH','60V','49A'], usdPrice:0.90, stock:'ok' },
+  // IGBTs
+  { id:'CM100DY-24A', name:'Módulo Doble IGBT Mitsubishi', cat:'MOSFET/IGBT', specs:['100A','1200V','Mitsubishi'], usdPrice:85.00, stock:'ok' },
+  { id:'GT60M301', name:'IGBT Toshiba GT60M301', cat:'MOSFET/IGBT', specs:['60A','600V'], usdPrice:3.20, stock:'low' },
+  { id:'FGA25N120', name:'IGBT ON-Semi FGA25N120', cat:'MOSFET/IGBT', specs:['25A','1200V'], usdPrice:4.50, stock:'ok' },
+  // Diodos
+  { id:'1N4007', name:'Diodo Rectificador 1N4007', cat:'Diodos', specs:['1000V','1A'], usdPrice:0.08, stock:'ok' },
+  { id:'1N4148', name:'Diodo de Señal 1N4148', cat:'Diodos', specs:['100V','200mA'], usdPrice:0.06, stock:'ok' },
+  { id:'BYT08P-400', name:'Diodo Rectificador BYT08P-400', cat:'Diodos', specs:['400V','8A'], usdPrice:0.95, stock:'ok' },
+  { id:'MBR1045', name:'Diodo Schottky MBR1045', cat:'Diodos', specs:['45V','10A'], usdPrice:0.85, stock:'ok' },
+  { id:'MBR20100', name:'Diodo Schottky MBR20100', cat:'Diodos', specs:['100V','20A'], usdPrice:2.40, stock:'ok' },
+  { id:'KBPC3510', name:'Puente Rectificador KBPC3510', cat:'Diodos', specs:['1000V','35A'], usdPrice:1.60, stock:'ok' },
+  { id:'DF06M', name:'Puente Rectificador DF06M', cat:'Diodos', specs:['600V','1A','SIP-4'], usdPrice:0.35, stock:'ok' },
+  // Zener
+  { id:'1N4733A', name:'Diodo Zener 1N4733A', cat:'Diodos', specs:['5.1V','1W'], usdPrice:0.10, stock:'ok' },
+  { id:'1N4742A', name:'Diodo Zener 1N4742A', cat:'Diodos', specs:['12V','1W'], usdPrice:0.12, stock:'ok' },
+  { id:'BZX55C5V1', name:'Diodo Zener BZX55C5V1', cat:'Diodos', specs:['5.1V','500mW'], usdPrice:0.09, stock:'ok' },
+  // Circuitos Integrados
+  { id:'NE555', name:'IC Timer NE555', cat:'C.Integrados', specs:['Timer','DIP-8'], usdPrice:0.38, stock:'ok' },
+  { id:'LM741', name:'IC Amplificador Op. LM741', cat:'C.Integrados', specs:['Op-Amp','DIP-8'], usdPrice:0.50, stock:'ok' },
+  { id:'LM358', name:'IC Dual Op-Amp LM358', cat:'C.Integrados', specs:['Dual Op-Amp','DIP-8'], usdPrice:0.42, stock:'ok' },
+  { id:'LM324', name:'IC Quad Op-Amp LM324', cat:'C.Integrados', specs:['Quad Op-Amp','DIP-14'], usdPrice:0.55, stock:'ok' },
+  { id:'LM7805', name:'Regulador 5V LM7805', cat:'C.Integrados', specs:['+5V','1A','TO-220'], usdPrice:0.55, stock:'ok' },
+  { id:'LM7812', name:'Regulador 12V LM7812', cat:'C.Integrados', specs:['+12V','1A','TO-220'], usdPrice:0.58, stock:'ok' },
+  { id:'LM317T', name:'Regulador Adj. LM317T', cat:'C.Integrados', specs:['Adj.','1.5A','TO-220'], usdPrice:0.68, stock:'ok' },
+  { id:'L7915', name:'Regulador –15V L7915', cat:'C.Integrados', specs:['–15V','1A','TO-220'], usdPrice:0.72, stock:'ok' },
+  { id:'L298N', name:'Driver Motor L298N (DIP)', cat:'C.Integrados', specs:['H-Bridge','4A','DIP-15'], usdPrice:2.20, stock:'ok' },
+  { id:'ULN2003A', name:'IC Darlington Array ULN2003A', cat:'C.Integrados', specs:['7×NPN','500mA','DIP-16'], usdPrice:0.45, stock:'ok' },
+  { id:'SG3525A', name:'IC PWM Controller SG3525A', cat:'C.Integrados', specs:['PWM','500kHz','DIP-16'], usdPrice:1.10, stock:'ok' },
+  { id:'TL494', name:'IC PWM Controller TL494', cat:'C.Integrados', specs:['PWM','300kHz','DIP-16'], usdPrice:0.85, stock:'ok' },
+  // Tiristores
+  { id:'TYN612', name:'SCR 12A TYN612', cat:'Tiristores', specs:['SCR','600V','12A'], usdPrice:1.25, stock:'ok' },
+  { id:'BTA16', name:'Triac BTA16-600', cat:'Tiristores', specs:['TRIAC','600V','16A'], usdPrice:1.80, stock:'ok' },
+  { id:'BTA24', name:'Triac BTA24-600', cat:'Tiristores', specs:['TRIAC','600V','24A'], usdPrice:2.40, stock:'ok' },
+  { id:'MCR100-8', name:'SCR MCR100-8', cat:'Tiristores', specs:['SCR','800V','0.8A'], usdPrice:0.35, stock:'ok' },
+  // Capacitores
+  { id:'CAP-E1000-50', name:'Capacitor Electrolítico 1000µF/50V', cat:'Capacitores', specs:['1000µF','50V','E-lytic'], usdPrice:0.88, stock:'ok' },
+  { id:'CAP-E470-35', name:'Capacitor Electrolítico 470µF/35V', cat:'Capacitores', specs:['470µF','35V','E-lytic'], usdPrice:0.55, stock:'ok' },
+  { id:'CAP-E100-63', name:'Capacitor Electrolítico 100µF/63V', cat:'Capacitores', specs:['100µF','63V','E-lytic'], usdPrice:0.38, stock:'ok' },
+  { id:'CAP-C100N', name:'Capacitor Cerámico 100nF/50V', cat:'Capacitores', specs:['100nF','50V','Cerámico'], usdPrice:0.05, stock:'ok' },
+  { id:'CAP-C10N', name:'Capacitor Cerámico 10nF/50V', cat:'Capacitores', specs:['10nF','50V','Cerámico'], usdPrice:0.04, stock:'ok' },
+  { id:'CAP-F100N-400', name:'Capacitor Film MKT 100nF/400V', cat:'Capacitores', specs:['100nF','400V','MKT'], usdPrice:0.22, stock:'ok' },
+  { id:'CAP-F470N-400', name:'Capacitor Film MKT 470nF/400V', cat:'Capacitores', specs:['470nF','400V','MKT'], usdPrice:0.38, stock:'ok' },
+  // Relés y Opto
+  { id:'REL-12V-10A', name:'Relé SPDT 12VDC 10A', cat:'Relés/Opto', specs:['12VDC','10A','SPDT'], usdPrice:1.25, stock:'ok' },
+  { id:'REL-5V-10A', name:'Relé SPDT 5VDC 10A', cat:'Relés/Opto', specs:['5VDC','10A','SPDT'], usdPrice:1.18, stock:'ok' },
+  { id:'4N35', name:'Optoacoplador 4N35', cat:'Relés/Opto', specs:['Opto','100V','100mA'], usdPrice:0.32, stock:'ok' },
+  { id:'PC817', name:'Optoacoplador PC817', cat:'Relés/Opto', specs:['Opto','35V','50mA'], usdPrice:0.22, stock:'ok' },
+  { id:'MOC3021', name:'Optoacoplador MOC3021', cat:'Relés/Opto', specs:['Triac-Opto','400V'], usdPrice:0.55, stock:'ok' },
+  // Resistencias
+  { id:'RES-14W', name:'Resistencia 1/4W (tira 100u)', cat:'Resistencias', specs:['1/4W','±5%','Carbon'], usdPrice:1.80, stock:'ok' },
+  { id:'RES-12W', name:'Resistencia 1/2W (tira 100u)', cat:'Resistencias', specs:['1/2W','±5%','Carbon'], usdPrice:2.20, stock:'ok' },
+  { id:'RES-1W', name:'Resistencia 1W (tira 50u)', cat:'Resistencias', specs:['1W','±5%','Carbon'], usdPrice:2.50, stock:'ok' },
+  { id:'RES-5W-CEM', name:'Resistencia 5W Cemento (u)', cat:'Resistencias', specs:['5W','±5%','Cemento'], usdPrice:0.45, stock:'ok' },
+  { id:'RES-10W-CEM', name:'Resistencia 10W Cemento (u)', cat:'Resistencias', specs:['10W','±5%','Cemento'], usdPrice:0.75, stock:'ok' },
+];
+
+// ── State ────────────────────────────────────────────────────────────────────
+let quote = [];      // { product, qty }
+let currency = 'ARS';
+let activeCategory = 'Todos';
+let searchTerm = '';
+
+// ── Discount logic ────────────────────────────────────────────────────────────
+function getDiscount(qty) {
+  if (qty >= 500) return 0.20;
+  if (qty >= 100) return 0.15;
+  if (qty >= 50)  return 0.10;
+  if (qty >= 10)  return 0.05;
+  return 0;
+}
+function discountLabel(disc) {
+  if (disc === 0)    return '';
+  if (disc === 0.05) return '−5% (×10+)';
+  if (disc === 0.10) return '−10% (×50+)';
+  if (disc === 0.15) return '−15% (×100+)';
+  if (disc === 0.20) return '−20% (×500+)';
+  return `−${(disc*100).toFixed(0)}%`;
+}
+
+// ── Currency/Formatting ────────────────────────────────────────────────────────
+function tc() { return parseFloat(document.getElementById('exchangeRate').value) || 1225; }
+function fmtARS(n) { return '$ ' + n.toLocaleString('es-AR', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function fmtUSD(n) { return 'USD ' + n.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function displayPrice(usd) {
+  return currency === 'ARS' ? fmtARS(usd * tc()) : fmtUSD(usd);
+}
+function setCurrency(cur) {
+  currency = cur;
+  document.querySelectorAll('.currency-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === cur));
+  renderProductList();
+  recalculate();
+}
+
+// ── Categories ─────────────────────────────────────────────────────────────────
+function buildCategories() {
+  const cats = ['Todos', ...new Set(CATALOG.map(p => p.cat))];
+  const wrap = document.getElementById('catTabs');
+  wrap.innerHTML = cats.map(c => `
+    <button class="cat-tab ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>
+  `).join('');
+}
+function setCategory(cat) {
+  activeCategory = cat;
+  buildCategories();
+  filterProducts();
+}
+
+// ── Product List ───────────────────────────────────────────────────────────────
+function filterProducts() {
+  searchTerm = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  let filtered = CATALOG.filter(p => {
+    const matchCat = activeCategory === 'Todos' || p.cat === activeCategory;
+    const matchSearch = !searchTerm ||
+      p.id.toLowerCase().includes(searchTerm) ||
+      p.name.toLowerCase().includes(searchTerm) ||
+      p.specs.some(s => s.toLowerCase().includes(searchTerm)) ||
+      p.cat.toLowerCase().includes(searchTerm);
+    return matchCat && matchSearch;
+  });
+  if (sort === 'price-asc') filtered.sort((a,b) => a.usdPrice - b.usdPrice);
+  else if (sort === 'price-desc') filtered.sort((a,b) => b.usdPrice - a.usdPrice);
+  else if (sort === 'name') filtered.sort((a,b) => a.name.localeCompare(b.name));
+
+  document.getElementById('productCount').textContent = `${filtered.length} resultado${filtered.length !== 1 ? 's' : ''}`;
+  renderProductList(filtered);
+}
+
+function renderProductList(products) {
+  if (!products) {
+    filterProducts(); return;
+  }
+  const inQuoteIds = new Set(quote.map(q => q.product.id));
+  const list = document.getElementById('productList');
+
+  if (!products.length) {
+    list.innerHTML = `<div class="no-results">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <div>Sin resultados para "<strong>${searchTerm}</strong>"</div>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = products.map(p => {
+    const inQ = inQuoteIds.has(p.id);
+    const priceStr = displayPrice(p.usdPrice);
+    const usdStr = currency === 'ARS' ? fmtUSD(p.usdPrice) : fmtARS(p.usdPrice * tc());
+    return `
+    <div class="product-card ${inQ ? 'in-quote' : ''}" id="pcard-${p.id}">
+      <div class="product-info">
+        <div class="product-code">
+          <span class="stock-dot ${p.stock === 'low' ? 'low' : p.stock === 'out' ? 'out' : ''}"></span>
+          ${p.id}
+        </div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-meta">
+          ${p.specs.map(s => `<span class="product-spec">${s}</span>`).join('')}
+          <span class="product-cat-badge">${p.cat}</span>
+        </div>
+      </div>
+      <div class="product-price-col">
+        <div class="product-price-usd">${usdStr}</div>
+        <div class="product-price">${priceStr}</div>
+        <button class="add-btn ${inQ ? 'added' : ''}" onclick="addToQuote('${p.id}')" title="${inQ ? 'Ya en presupuesto' : 'Agregar al presupuesto'}">
+          ${inQ ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`
+                : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Quote management ───────────────────────────────────────────────────────────
+function addToQuote(id) {
+  if (quote.find(q => q.product.id === id)) return;
+  const product = CATALOG.find(p => p.id === id);
+  if (!product) return;
+  quote.push({ product, qty: 1 });
+  renderQuote();
+  recalculate();
+  filterProducts();
+}
+
+function removeFromQuote(id) {
+  quote = quote.filter(q => q.product.id !== id);
+  renderQuote();
+  recalculate();
+  filterProducts();
+}
+
+function setQty(id, delta) {
+  const item = quote.find(q => q.product.id === id);
+  if (!item) return;
+  item.qty = Math.max(1, item.qty + delta);
+  renderQuote();
+  recalculate();
+}
+
+function renderQuote() {
+  const empty = document.getElementById('quoteEmpty');
+  const items = document.getElementById('quoteItems');
+  if (!quote.length) {
+    empty.style.display = ''; items.style.display = 'none';
+    document.getElementById('clearBtn').style.opacity = '.3';
+    return;
+  }
+  empty.style.display = 'none'; items.style.display = '';
+  document.getElementById('clearBtn').style.opacity = '1';
+
+  items.innerHTML = quote.map(({ product: p, qty }) => {
+    const disc = getDiscount(qty);
+    const unitPriceUSD = p.usdPrice * (1 - disc);
+    const subtotalUSD = unitPriceUSD * qty;
+    const discBadge = disc > 0 ? `<span class="disc-badge">${discountLabel(disc)}</span>` : '';
+    const unitStr = currency === 'ARS' ? fmtARS(unitPriceUSD * tc()) : fmtUSD(unitPriceUSD);
+    const subStr = currency === 'ARS' ? fmtARS(subtotalUSD * tc()) : fmtUSD(subtotalUSD);
+    return `
+    <div class="quote-item" id="qi-${p.id}">
+      <div class="qi-info">
+        <div class="qi-code">${p.id}</div>
+        <div class="qi-name">${p.name}</div>
+        <div class="qi-unit-price">${unitStr} / u.</div>
+      </div>
+      <div class="qi-controls">
+        <button class="qty-btn" onclick="setQty('${p.id}', -1)">−</button>
+        <span class="qty-val">${qty}</span>
+        <button class="qty-btn" onclick="setQty('${p.id}', 1)">+</button>
+      </div>
+      <div class="qi-subtotal">
+        ${subStr}
+        ${discBadge}
+      </div>
+      <button class="qi-remove" onclick="removeFromQuote('${p.id}')" title="Quitar">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function clearQuote() {
+  if (!quote.length) return;
+  quote = [];
+  renderQuote();
+  recalculate();
+  filterProducts();
+}
+
+// ── Recalculate totals ─────────────────────────────────────────────────────────
+function recalculate() {
+  const includeIva = document.getElementById('ivaToggle').checked;
+  const T = tc();
+
+  // Sums in USD
+  let subtotalUSD = 0;
+  let totalDiscUSD = 0;
+  quote.forEach(({ product, qty }) => {
+    const disc = getDiscount(qty);
+    const gross = product.usdPrice * qty;
+    const discAmt = gross * disc;
+    subtotalUSD += gross;
+    totalDiscUSD += discAmt;
+  });
+  const afterDiscUSD = subtotalUSD - totalDiscUSD;
+  const ivaUSD = includeIva ? afterDiscUSD * 0.21 : 0;
+  const totalUSD = afterDiscUSD + ivaUSD;
+  const totalARS = totalUSD * T;
+
+  // Display
+  const fmt = (usd) => currency === 'ARS' ? fmtARS(usd * T) : fmtUSD(usd);
+  document.getElementById('tSubtotal').textContent  = fmt(subtotalUSD);
+  document.getElementById('tIva').textContent       = fmt(ivaUSD);
+  document.getElementById('tTotal').textContent     = currency === 'ARS' ? fmtARS(totalARS) : fmtUSD(totalUSD);
+  document.getElementById('tTotalUsd').textContent  = currency === 'ARS' ? fmtUSD(totalUSD) : fmtARS(totalARS);
+  document.getElementById('ivaAmount').textContent  = fmt(ivaUSD);
+
+  // IVA row visibility
+  document.getElementById('ivaRow').style.display = includeIva ? '' : 'none';
+  document.getElementById('totalUsdRow').style.display = quote.length ? '' : 'none';
+
+  // Discount row
+  const discRow = document.getElementById('discountRow');
+  if (totalDiscUSD > 0) {
+    discRow.style.display = '';
+    const avgPct = (totalDiscUSD / subtotalUSD * 100).toFixed(0);
+    document.getElementById('discountLabel').textContent = `Descuento (−${avgPct}%)`;
+    document.getElementById('tDiscount').textContent = '−' + fmt(totalDiscUSD);
+  } else {
+    discRow.style.display = 'none';
+  }
+
+  // WhatsApp / preview enable
+  const hasItems = quote.length > 0;
+  const hasContact = document.getElementById('ctNombre').value.trim() && document.getElementById('ctTel').value.trim();
+  const canSend = hasItems && hasContact;
+  document.getElementById('waBtn').disabled = !canSend;
+  document.getElementById('previewBtn').disabled = !canSend;
+  document.getElementById('waHint').style.display = canSend ? 'none' : '';
+}
+
+// Contact fields trigger recalculate
+['ctNombre','ctTel'].forEach(id => {
+  document.getElementById(id).addEventListener('input', recalculate);
+});
+
+// ── Build WhatsApp message ─────────────────────────────────────────────────────
+function buildMessage() {
+  const nombre  = document.getElementById('ctNombre').value.trim();
+  const empresa = document.getElementById('ctEmpresa').value.trim();
+  const tel     = document.getElementById('ctTel').value.trim();
+  const notas   = document.getElementById('ctNotes').value.trim();
+  const includeIva = document.getElementById('ivaToggle').checked;
+  const T = tc();
+
+  const lines = [];
+  lines.push('*SOLICITUD DE COTIZACIÓN*');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push(`📋 *Insumos Electrónicos SRL*`);
+  lines.push('');
+  lines.push('*DATOS DEL SOLICITANTE*');
+  lines.push(`👤 Nombre: ${nombre}`);
+  if (empresa) lines.push(`🏢 Empresa: ${empresa}`);
+  lines.push(`📱 Teléfono: ${tel}`);
+  lines.push('');
+  lines.push('*DETALLE DE PRODUCTOS*');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
+
+  let subtotalUSD = 0, totalDiscUSD = 0;
+  quote.forEach(({ product, qty }) => {
+    const disc = getDiscount(qty);
+    const unitUSD = product.usdPrice * (1 - disc);
+    const subUSD = unitUSD * qty;
+    subtotalUSD += product.usdPrice * qty;
+    totalDiscUSD += (product.usdPrice * qty) * disc;
+    const discTag = disc > 0 ? ` (${discountLabel(disc)})` : '';
+    lines.push(`▸ *${product.id}* – ${product.name}`);
+    lines.push(`  Cant: ${qty} u. × USD ${product.usdPrice.toFixed(2)}${discTag} = USD ${subUSD.toFixed(2)}`);
+  });
+
+  lines.push('');
+  lines.push('*RESUMEN*');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━━━');
+
+  const afterDisc = subtotalUSD - totalDiscUSD;
+  const iva = includeIva ? afterDisc * 0.21 : 0;
+  const totalUSD = afterDisc + iva;
+  const totalARS = totalUSD * T;
+
+  lines.push(`Subtotal:         USD ${subtotalUSD.toFixed(2)}`);
+  if (totalDiscUSD > 0) lines.push(`Descuento vol.:  −USD ${totalDiscUSD.toFixed(2)}`);
+  if (includeIva) lines.push(`IVA 21%:          USD ${iva.toFixed(2)}`);
+  lines.push(`*TOTAL USD:       USD ${totalUSD.toFixed(2)}*`);
+  lines.push(`*TOTAL ARS:       $ ${totalARS.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})}*`);
+  lines.push(`(TC ref.: ARS ${T.toLocaleString('es-AR')} / USD)`);
+  if (notas) {
+    lines.push('');
+    lines.push('*NOTAS:*');
+    lines.push(notas);
+  }
+  lines.push('');
+  lines.push('_Cotización generada en insumoselectronicossrl.com.ar_');
+  return lines.join('\n');
+}
+
+function sendWhatsApp() {
+  const msg = buildMessage();
+  const encoded = encodeURIComponent(msg);
+  window.open(`https://wa.me/541149317898?text=${encoded}`, '_blank');
+}
+
+function openPreview() {
+  document.getElementById('previewText').textContent = buildMessage();
+  document.getElementById('previewModal').classList.add('open');
+}
+function closePreview() {
+  document.getElementById('previewModal').classList.remove('open');
+}
+document.getElementById('previewModal').addEventListener('click', function(e) {
+  if (e.target === this) closePreview();
+});
+
+// ── Init ────────────────────────────────────────────────────────────────────────
+buildCategories();
+filterProducts();
+recalculate();
+</script>
+</body>
+</html>
