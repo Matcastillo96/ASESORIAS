@@ -7,7 +7,7 @@
   <meta name="description" content="Importadores directos de componentes electrónicos con más de 30.000 productos en stock. Diodos, transistores, capacitores, circuitos integrados y más. Envíos a todo el país.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
   <style>
     /* ── Variables ─────────────────────────────────────────────────── */
@@ -32,36 +32,82 @@
 
       --font-display: 'Barlow Condensed', Impact, sans-serif;
       --font-body:    'DM Sans', -apple-system, sans-serif;
+      --font-mono:    'IBM Plex Mono', 'DM Mono', ui-monospace, monospace;
 
       --r:    6px;
       --r-lg: 12px;
       --r-xl: 16px;
 
-      --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
-      --shadow:    0 4px 12px rgba(0,0,0,.08);
-      --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+      --shadow-sm: 0 1px 2px rgba(15,23,42,.06);
+      --shadow:    0 4px 14px rgba(15,23,42,.08);
+      --shadow-lg: 0 14px 40px rgba(15,23,42,.14);
+      --shadow-blue: 0 12px 32px rgba(29,78,216,.18);
 
-      /* Circuit grid pattern for bg elements */
+      /* Fine blueprint/PCB grid — two scales layered */
       --circuit-grid: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231D4ED8' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M0 20h40M20 0v40'/%3E%3C/g%3E%3C/svg%3E");
+      --blueprint: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231D4ED8' stroke-opacity='0.05'%3E%3Cpath stroke-width='0.5' d='M0 10h80M0 20h80M0 30h80M0 40h80M0 50h80M0 60h80M0 70h80M10 0v80M20 0v80M30 0v80M40 0v80M50 0v80M60 0v80M70 0v80'/%3E%3Cpath stroke-width='1' stroke-opacity='0.08' d='M0 40h80M40 0v80'/%3E%3C/g%3E%3C/svg%3E");
+      /* Subtle grain for depth */
+      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
     }
 
     /* ── Reset ─────────────────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--body); background: var(--bg); }
+    body { font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--body); background: var(--bg); overflow-x: hidden; }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
     button { font-family: var(--font-body); cursor: pointer; border: none; }
     ul { list-style: none; }
+    ::selection { background: var(--blue); color: #fff; }
+
+    /* ── Motion system ─────────────────────────────────────────────── */
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+    @keyframes traceDash { to { stroke-dashoffset: -1000; } }
+    @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+
+    /* Reveal-on-scroll: hidden until .in-view added by IntersectionObserver */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); will-change: opacity, transform; }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+    /* Staggered children */
+    .stagger > * { opacity: 0; transform: translateY(18px); transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1); }
+    .stagger.in-view > * { opacity: 1; transform: translateY(0); }
+    .stagger.in-view > *:nth-child(1){transition-delay:.04s}
+    .stagger.in-view > *:nth-child(2){transition-delay:.09s}
+    .stagger.in-view > *:nth-child(3){transition-delay:.14s}
+    .stagger.in-view > *:nth-child(4){transition-delay:.19s}
+    .stagger.in-view > *:nth-child(5){transition-delay:.24s}
+    .stagger.in-view > *:nth-child(6){transition-delay:.29s}
+    .stagger.in-view > *:nth-child(7){transition-delay:.34s}
+    .stagger.in-view > *:nth-child(8){transition-delay:.39s}
+    .stagger.in-view > *:nth-child(n+9){transition-delay:.44s}
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .stagger > * { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .brands-track { animation: none !important; }
+    }
 
     /* ── Utilities ─────────────────────────────────────────────────── */
     .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
     .section-label {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 11px; font-weight: 700; letter-spacing: .1em;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px; font-weight: 600; letter-spacing: .08em;
       text-transform: uppercase; color: var(--blue);
-      background: var(--blue-light); border-radius: 20px; padding: 4px 12px;
-      margin-bottom: 10px;
+      background: var(--blue-light); border-radius: 6px; padding: 5px 12px 5px 10px;
+      margin-bottom: 12px;
+    }
+    /* Datasheet-style leading marker on every section label */
+    .section-label::before {
+      content: ''; width: 7px; height: 7px; border-radius: 2px;
+      background: var(--blue); box-shadow: 0 0 0 3px rgba(29,78,216,.18);
+      flex-shrink: 0;
     }
     .section-title {
       font-family: var(--font-display);
@@ -79,17 +125,22 @@
       display: inline-flex; align-items: center; gap: 8px;
       font-size: 14px; font-weight: 600;
       padding: 10px 20px; border-radius: var(--r);
-      transition: all .15s;
+      transition: all .18s cubic-bezier(.16,1,.3,1);
+      position: relative;
     }
+    /* Arrow inside buttons nudges on hover */
+    .btn svg { transition: transform .2s ease; }
+    .btn:hover svg { transform: translateX(3px); }
     .btn-primary {
       background: var(--blue); color: var(--white);
+      box-shadow: 0 1px 2px rgba(29,78,216,.3);
     }
-    .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .btn-primary:hover { background: var(--blue-dark); transform: translateY(-2px); box-shadow: var(--shadow-blue); }
     .btn-outline {
       background: transparent; color: var(--blue);
       border: 1.5px solid var(--blue);
     }
-    .btn-outline:hover { background: var(--blue-light); }
+    .btn-outline:hover { background: var(--blue); color: #fff; transform: translateY(-2px); }
     .btn-yellow {
       background: var(--yellow); color: var(--navy);
     }
@@ -142,11 +193,17 @@
     /* ── Navbar ────────────────────────────────────────────────────── */
     .navbar {
       position: sticky; top: 0; z-index: 100;
-      background: rgba(255,255,255,.97);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      height: 64px;
-      box-shadow: var(--shadow-sm);
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid transparent;
+      height: 72px;
+      transition: height .3s cubic-bezier(.16,1,.3,1), box-shadow .3s, border-color .3s, background .3s;
+    }
+    .navbar.scrolled {
+      height: 60px;
+      background: rgba(255,255,255,.95);
+      border-bottom-color: var(--border);
+      box-shadow: 0 4px 20px rgba(15,23,42,.06);
     }
     .navbar .container {
       height: 100%; display: flex; align-items: center; gap: 0;
@@ -191,6 +248,44 @@
     .currency-btn.active { background: var(--white); color: var(--blue); box-shadow: var(--shadow-sm); }
     .nav-cta { padding: 8px 18px; font-size: 13.5px; }
 
+    /* Hamburger — hidden on desktop */
+    .nav-burger {
+      display: none; flex-direction: column; gap: 4px;
+      width: 40px; height: 40px; border-radius: var(--r);
+      align-items: center; justify-content: center;
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .nav-burger span {
+      display: block; width: 18px; height: 2px; border-radius: 2px;
+      background: var(--navy); transition: transform .25s, opacity .2s;
+    }
+    .nav-burger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .nav-burger.open span:nth-child(2) { opacity: 0; }
+    .nav-burger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    .mobile-menu {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--white); border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 8px 24px 20px;
+      display: flex; flex-direction: column;
+      max-height: 0; overflow: hidden; opacity: 0;
+      transition: max-height .35s cubic-bezier(.16,1,.3,1), opacity .25s, padding .35s;
+    }
+    .mobile-menu.open { max-height: 460px; opacity: 1; }
+    .mobile-link {
+      font-size: 16px; font-weight: 600; color: var(--navy);
+      padding: 14px 4px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mobile-link::after { content: '→'; color: var(--blue); font-weight: 700; }
+    .mobile-menu-foot { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .mobile-contact {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: 14px; font-weight: 500;
+      color: var(--blue);
+    }
+
     /* ── Hero ──────────────────────────────────────────────────────── */
     .hero {
       background: var(--white);
@@ -222,10 +317,12 @@
       display: grid; grid-template-columns: 1fr 420px; gap: 48px; align-items: center;
     }
     .hero-eyebrow {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11.5px; font-weight: 600; letter-spacing: .03em;
       color: var(--blue); background: var(--blue-light);
-      border-radius: 20px; padding: 4px 14px; margin-bottom: 14px;
+      border: 1px solid #BFDBFE;
+      border-radius: 6px; padding: 5px 13px; margin-bottom: 16px;
     }
     .hero-title {
       font-family: var(--font-display);
@@ -273,22 +370,112 @@
       transition: all .1s;
     }
     .hero-tag:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
-    .hero-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    /* Hero right panel — technical instrument styling */
+    .hero-panel { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 2; }
+
+    .spotlight {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      position: relative;
     }
-    .hero-stat {
+    .spotlight::before {
+      /* corner registration marks */
+      content: ''; position: absolute; top: 10px; right: 10px;
+      width: 14px; height: 14px;
+      border-top: 2px solid var(--blue); border-right: 2px solid var(--blue);
+      opacity: .5;
+    }
+    .spotlight-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px dashed var(--border-dark);
+      background: linear-gradient(180deg, #F8FAFC, #fff);
+    }
+    .spotlight-tag {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      letter-spacing: .12em; color: var(--blue);
+    }
+    .spotlight-tag::before { content: '// '; opacity: .6; }
+    .spotlight-live {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      letter-spacing: .08em; color: #047857;
+      background: var(--green-lt); border: 1px solid #A7F3D0;
+      padding: 3px 9px; border-radius: 20px;
+    }
+    .spotlight-live i {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+      animation: pulse 1.6s infinite;
+    }
+    .spotlight-body { display: flex; gap: 16px; padding: 20px 16px; align-items: center; }
+    .spotlight-visual {
+      width: 96px; height: 80px; flex-shrink: 0; border-radius: var(--r);
+      background:
+        radial-gradient(circle at 30% 30%, rgba(29,78,216,.08), transparent 70%),
+        var(--bg);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--blue);
+    }
+    .spotlight-visual svg { width: 72px; height: auto; }
+    .spotlight-code {
+      font-family: var(--font-mono); font-size: 17px; font-weight: 600;
+      color: var(--navy); letter-spacing: -.01em; margin-bottom: 2px;
+    }
+    .spotlight-name { font-size: 13px; color: var(--muted); margin-bottom: 9px; }
+    .spotlight-specs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .spotlight-specs span {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+      color: var(--blue); background: var(--blue-light);
+      padding: 2px 8px; border-radius: 4px;
+    }
+    .spotlight-cta {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      font-size: 13px; font-weight: 600; color: var(--white);
+      background: var(--navy); padding: 12px;
+      transition: background .15s;
+    }
+    .spotlight-cta svg { transition: transform .2s; }
+    .spotlight-cta:hover { background: var(--blue); }
+    .spotlight-cta:hover svg { transform: translateX(4px); }
+
+    .hero-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--navy); border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+    .metric {
+      padding: 14px 12px; text-align: center;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+    .metric:last-child { border-right: none; }
+    .metric b {
+      display: block; font-family: var(--font-display);
+      font-size: 26px; font-weight: 900; color: #fff; line-height: 1;
+    }
+    .metric span {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em;
+      color: #93C5FD; text-transform: uppercase;
+    }
+
+    .hero-catalog {
+      display: flex; align-items: center; gap: 12px;
       background: var(--white); border: 1px solid var(--border);
-      border-left: 3px solid var(--blue);
-      border-radius: var(--r-lg); padding: 16px 18px;
-      box-shadow: var(--shadow-sm);
-      position: relative; z-index: 2;
+      border-radius: var(--r-lg); padding: 12px 14px;
+      transition: border-color .15s, box-shadow .15s, transform .15s;
     }
-    .hero-stat-num {
-      font-family: var(--font-display);
-      font-size: 30px; font-weight: 900; color: var(--blue);
-      line-height: 1; margin-bottom: 3px;
+    .hero-catalog:hover { border-color: var(--blue); box-shadow: var(--shadow); transform: translateY(-1px); }
+    .hero-catalog-icon {
+      width: 38px; height: 38px; border-radius: var(--r);
+      background: var(--blue-light); color: var(--blue);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .hero-stat-label { font-size: 11.5px; color: var(--muted); font-weight: 500; line-height: 1.4; }
+    .hero-catalog-text { flex: 1; line-height: 1.3; }
+    .hero-catalog-text strong { display: block; font-size: 13.5px; color: var(--navy); }
+    .hero-catalog-text span { font-size: 11.5px; color: var(--muted); }
+    .hero-catalog-dl { color: var(--blue); flex-shrink: 0; }
 
     /* ── Trust Bar ─────────────────────────────────────────────────── */
     .trust-bar {
@@ -408,21 +595,33 @@
     .product-img svg { color: #94A3B8; opacity: .5; position: relative; z-index: 1; }
     .product-brand-tag {
       position: absolute; top: 8px; left: 8px;
-      font-size: 10px; font-weight: 700; letter-spacing: .06em;
-      background: var(--white); color: var(--navy);
+      font-family: var(--font-mono);
+      font-size: 9.5px; font-weight: 600; letter-spacing: .04em;
+      background: rgba(255,255,255,.9); color: var(--navy);
       border: 1px solid var(--border); border-radius: 5px;
-      padding: 2px 7px; text-transform: uppercase;
+      padding: 3px 7px; text-transform: uppercase;
+      backdrop-filter: blur(4px);
     }
+    .product-stock-tag {
+      position: absolute; bottom: 8px; left: 8px;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: 9px; font-weight: 600;
+      letter-spacing: .05em; color: #047857;
+      background: rgba(255,255,255,.92); border: 1px solid #A7F3D0;
+      border-radius: 20px; padding: 2px 8px;
+    }
+    .product-stock-tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
     .product-new-tag {
       position: absolute; top: 8px; right: 8px;
-      font-size: 10px; font-weight: 700; letter-spacing: .04em;
+      font-family: var(--font-mono);
+      font-size: 9.5px; font-weight: 600; letter-spacing: .04em;
       background: var(--yellow); color: var(--navy);
-      border-radius: 5px; padding: 2px 7px;
+      border-radius: 5px; padding: 3px 8px; text-transform: uppercase;
     }
     .product-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
-    .product-code { font-size: 11px; font-weight: 600; color: var(--blue); letter-spacing: .04em; font-family: 'DM Mono', monospace; }
+    .product-code { font-size: 12.5px; font-weight: 600; color: var(--blue); letter-spacing: .01em; font-family: var(--font-mono); }
     .product-name { font-size: 13.5px; font-weight: 600; color: var(--navy); line-height: 1.4; flex: 1; }
-    .product-spec { font-size: 11.5px; color: var(--muted); }
+    .product-spec { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); line-height: 1.5; }
     .product-footer {
       padding: 10px 16px 14px;
       border-top: 1px solid var(--border);
@@ -496,8 +695,20 @@
     .industries {
       background: var(--navy);
       padding: 64px 0;
+      position: relative; overflow: hidden;
     }
-    .industries .section-label { background: rgba(255,255,255,.1); color: #93C5FD; }
+    /* Blueprint grid + radial glow on dark section */
+    .industries::before {
+      content: ''; position: absolute; inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59,130,246,.18), transparent 60%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2393C5FD' stroke-opacity='0.05' stroke-width='1'%3E%3Cpath d='M0 30h60M30 0v60'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover, 60px 60px;
+      pointer-events: none;
+    }
+    .industries .container { position: relative; z-index: 1; }
+    .industries .section-label { background: rgba(59,130,246,.15); color: #93C5FD; border: 1px solid rgba(59,130,246,.25); }
+    .industries .section-label::before { background: #60A5FA; box-shadow: 0 0 0 3px rgba(96,165,250,.2); }
     .industries .section-title { color: var(--white); }
     .industries .section-sub { color: rgba(255,255,255,.55); max-width: 600px; }
     .industries-grid {
@@ -526,25 +737,38 @@
     .industry-desc { font-size: 12.5px; color: rgba(255,255,255,.45); line-height: 1.5; }
 
     /* ── Brands ────────────────────────────────────────────────────── */
-    .brands { background: var(--bg); padding: 56px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    .brands .section-header { text-align: center; margin-bottom: 36px; }
+    .brands { background: var(--bg); padding: 56px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: hidden; }
+    .brands .section-header { text-align: center; margin-bottom: 32px; }
     .brands .section-header .section-sub { margin: 8px auto 0; }
-    .brands-strip {
-      display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: center; gap: 8px 10px;
+    /* Infinite marquee */
+    .brands-marquee {
+      display: flex; flex-direction: column; gap: 14px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+              mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     }
+    .brands-row { overflow: hidden; }
+    .brands-track {
+      display: inline-flex; gap: 12px; width: max-content;
+      animation: marquee 48s linear infinite;
+    }
+    .brands-track.reverse { animation-direction: reverse; animation-duration: 56s; }
+    .brands-marquee:hover .brands-track { animation-play-state: paused; }
     .brand-pill {
-      font-size: 12.5px; font-weight: 600;
+      font-size: 13px; font-weight: 600; white-space: nowrap;
       color: var(--muted); background: var(--white);
       border: 1px solid var(--border); border-radius: var(--r);
-      padding: 7px 18px; transition: all .12s;
-      box-shadow: var(--shadow-sm);
+      padding: 9px 20px; transition: color .15s, border-color .15s, background .15s;
+      box-shadow: var(--shadow-sm); flex-shrink: 0;
     }
-    .brand-pill:hover { color: var(--blue); border-color: var(--blue-mid); background: var(--blue-light); transform: translateY(-1px); box-shadow: var(--shadow); }
-    /* Featured brands get slight emphasis */
+    .brand-pill:hover { color: var(--blue); border-color: var(--blue-mid); background: var(--blue-light); }
+    /* Featured brands get a subtle blue tick */
     .brand-pill.featured-brand {
-      color: var(--navy); border-color: var(--border-dark);
-      font-size: 13px;
+      color: var(--navy); border-color: var(--border-dark); font-weight: 700;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .brand-pill.featured-brand::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--blue); flex-shrink: 0;
     }
 
     /* ── CTA Section ───────────────────────────────────────────────── */
@@ -647,28 +871,49 @@
     .footer-legal a:hover { color: rgba(255,255,255,.7); }
 
     /* ── Responsive ────────────────────────────────────────────────── */
-    @media (max-width: 900px) {
+    /* ── Floating WhatsApp button ──────────────────────────────────── */
+    .fab {
+      position: fixed; bottom: 24px; right: 24px; z-index: 200;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: #25D366; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(37,211,102,.45);
+      opacity: 0; transform: translateY(20px) scale(.8); pointer-events: none;
+      transition: opacity .3s, transform .3s cubic-bezier(.16,1,.3,1);
+    }
+    .fab.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .fab::after {
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      border: 2px solid #25D366; animation: pulse 2s infinite;
+    }
+    .fab:hover { transform: translateY(-3px) scale(1.06); }
+
+    @media (max-width: 980px) {
       .topbar-left { flex-direction: column; gap: 4px; text-align: center; }
       .topbar-right { display: none; }
       .hero-inner { grid-template-columns: 1fr; }
-      .hero::before { display: none; }
-      .hero-stats { grid-template-columns: repeat(3, 1fr); }
+      .hero::before, .hero::after { display: none; }
+      .hero-inner { gap: 32px; }
       .products-grid { grid-template-columns: repeat(2, 1fr); }
       .steps-grid { grid-template-columns: 1fr 1fr; }
       .industries-grid { grid-template-columns: 1fr 1fr; }
       .cta-inner { grid-template-columns: 1fr; }
       .footer-top { grid-template-columns: 1fr 1fr; }
       .nav-links { display: none; }
+      .nav-burger { display: flex; }
+      .nav-currency { display: none; }
+      .nav-cta { display: none; }
     }
     @media (max-width: 600px) {
-      .products-grid { grid-template-columns: 1fr 1fr; }
+      .products-grid { grid-template-columns: 1fr; }
       .steps-grid { grid-template-columns: 1fr; }
       .industries-grid { grid-template-columns: 1fr; }
       .cats-grid { grid-template-columns: repeat(2, 1fr); }
       .cat-card-wide { grid-column: span 2; }
-      .hero-stats { grid-template-columns: 1fr 1fr; }
       .footer-top { grid-template-columns: 1fr; }
       .subbar { display: none; }
+      .hero-title { font-size: 40px; }
+      section { padding-top: 44px; }
     }
   </style>
 </head>
@@ -750,6 +995,25 @@
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           Cotizar
         </a>
+        <button class="nav-burger" id="navBurger" aria-label="Abrir menú" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile slide-down menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#categorias" class="mobile-link">Catálogo General</a>
+      <a href="#industrias" class="mobile-link">Industrias</a>
+      <a href="#" class="mobile-link">Ofertas</a>
+      <a href="#contacto" class="mobile-link">Contacto</a>
+      <a href="#" class="mobile-link">Empresa</a>
+      <div class="mobile-menu-foot">
+        <a href="tel:+541149317898" class="mobile-contact">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          +54 11 4931-7898/99
+        </a>
+        <a href="#contacto" class="btn btn-primary" style="width:100%;justify-content:center;">Solicitar cotización</a>
       </div>
     </div>
   </nav>
@@ -758,7 +1022,7 @@
   <section class="hero">
     <div class="container">
       <div class="hero-inner">
-        <div class="hero-left">
+        <div class="hero-left stagger in-view">
           <div class="hero-eyebrow">
             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
             Importadores directos desde 1988
@@ -789,31 +1053,67 @@
           </div>
         </div>
 
-        <div class="hero-stats">
-          <div class="hero-stat">
-            <div class="hero-stat-num">30K+</div>
-            <div class="hero-stat-label">Referencias en stock permanente</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-num">+38</div>
-            <div class="hero-stat-label">Años como importadores directos</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-num">24h</div>
-            <div class="hero-stat-label">Respuesta de cotización</div>
-          </div>
-          <div class="hero-stat" style="background:var(--blue);border-color:var(--blue-dark);grid-column:span 3;">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
-              <div>
-                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.6);margin-bottom:4px;">Catálogo 2025 disponible</div>
-                <div style="font-family:var(--font-display);font-size:18px;font-weight:900;color:white;">Descargá el PDF completo</div>
+        <div class="hero-panel reveal">
+          <!-- Featured component spotlight — datasheet style -->
+          <div class="spotlight">
+            <div class="spotlight-head">
+              <span class="spotlight-tag">DESTACADO</span>
+              <span class="spotlight-live"><i></i> EN STOCK</span>
+            </div>
+            <div class="spotlight-body">
+              <div class="spotlight-visual">
+                <!-- Mini schematic: IGBT module silhouette -->
+                <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="14" y="20" width="92" height="54" rx="4" stroke-width="2.5"/>
+                  <rect x="24" y="30" width="34" height="34" rx="2" opacity=".5"/>
+                  <rect x="64" y="30" width="34" height="34" rx="2" opacity=".5"/>
+                  <path d="M30 8v12M50 8v12M70 8v12M90 8v12" stroke-width="3"/>
+                  <path d="M30 74v12M50 74v12M70 74v12M90 74v12" stroke-width="3"/>
+                  <circle cx="41" cy="47" r="3" fill="currentColor" stroke="none"/>
+                  <circle cx="81" cy="47" r="3" fill="currentColor" stroke="none"/>
+                </svg>
               </div>
-              <a href="https://insumoselectronicossrl.com.ar/" class="btn btn-white" style="padding:8px 16px;font-size:13px;">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                Descargar
-              </a>
+              <div class="spotlight-info">
+                <div class="spotlight-code">CM100DY-24A</div>
+                <div class="spotlight-name">Módulo Doble IGBT</div>
+                <div class="spotlight-specs">
+                  <span>100&nbsp;A</span><span>1200&nbsp;V</span><span>Mitsubishi</span>
+                </div>
+              </div>
+            </div>
+            <a href="#productos" class="spotlight-cta">
+              Ver ficha técnica
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+
+          <!-- Metrics — monospace data -->
+          <div class="hero-metrics">
+            <div class="metric">
+              <b>30K+</b>
+              <span>referencias</span>
+            </div>
+            <div class="metric">
+              <b>38</b>
+              <span>años importando</span>
+            </div>
+            <div class="metric">
+              <b>24h</b>
+              <span>cotización</span>
             </div>
           </div>
+
+          <!-- Catalog download strip -->
+          <a href="https://insumoselectronicossrl.com.ar/" class="hero-catalog">
+            <div class="hero-catalog-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+            </div>
+            <div class="hero-catalog-text">
+              <strong>Catálogo 2025 completo</strong>
+              <span>Descargá el PDF · todas las familias</span>
+            </div>
+            <svg class="hero-catalog-dl" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          </a>
         </div>
       </div>
     </div>
@@ -873,7 +1173,7 @@
   <!-- ── Categories ─────────────────────────────────────────────── -->
   <section class="categories" id="categorias">
     <div class="container">
-      <div class="section-header section-header-row">
+      <div class="section-header section-header-row reveal">
         <div>
           <div class="section-label">Catálogo general</div>
           <h2 class="section-title">Categorías de productos</h2>
@@ -884,7 +1184,7 @@
         </a>
       </div>
 
-      <div class="cats-grid">
+      <div class="cats-grid stagger">
 
         <!-- Wide featured card -->
         <div class="cat-card cat-card-wide">
@@ -1029,7 +1329,7 @@
   <!-- ── Featured Products ──────────────────────────────────────── -->
   <section class="featured" id="productos">
     <div class="container">
-      <div class="section-header section-header-row" style="margin-bottom:28px;">
+      <div class="section-header section-header-row reveal" style="margin-bottom:28px;">
         <div>
           <div class="section-label">Productos destacados</div>
           <h2 class="section-title">Novedades y más consultados</h2>
@@ -1037,12 +1337,13 @@
         <a href="https://insumoselectronicossrl.com.ar/" class="btn btn-outline">Ver todos →</a>
       </div>
 
-      <div class="products-grid">
+      <div class="products-grid stagger">
 
         <div class="product-card">
           <div class="product-img">
             <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M3 9h4M17 9h4M3 15h4M17 15h4M9 3v4M15 3v4M9 17v4M15 17v4"/></svg>
             <div class="product-brand-tag">Vishay</div>
+            <div class="product-stock-tag"><i></i> EN STOCK</div>
           </div>
           <div class="product-body">
             <div class="product-code">SKT240/16</div>
@@ -1063,6 +1364,7 @@
             <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 6V4M10 6V4M14 6V4M18 6V4M6 18v2M10 18v2M14 18v2M18 18v2"/></svg>
             <div class="product-brand-tag">Fordata</div>
             <div class="product-new-tag">Nuevo</div>
+            <div class="product-stock-tag"><i></i> EN STOCK</div>
           </div>
           <div class="product-body">
             <div class="product-code">FG128641GSSW6B</div>
@@ -1082,6 +1384,7 @@
           <div class="product-img">
             <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="3"/></svg>
             <div class="product-brand-tag">Powersem</div>
+            <div class="product-stock-tag"><i></i> EN STOCK</div>
           </div>
           <div class="product-body">
             <div class="product-code">PSDS60/16</div>
@@ -1101,6 +1404,7 @@
           <div class="product-img">
             <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
             <div class="product-brand-tag">Mitsubishi</div>
+            <div class="product-stock-tag"><i></i> EN STOCK</div>
           </div>
           <div class="product-body">
             <div class="product-code">CM100DY-24A</div>
@@ -1123,13 +1427,13 @@
   <!-- ── How it works ───────────────────────────────────────────── -->
   <section class="how-it-works" id="como-comprar">
     <div class="container">
-      <div class="section-header" style="text-align:center;margin-bottom:36px;">
+      <div class="section-header reveal" style="text-align:center;margin-bottom:36px;">
         <div class="section-label" style="margin:0 auto 10px;">¿Cómo funciona?</div>
         <h2 class="section-title" style="margin:0 auto 10px;">Cotizá y comprá en 4 pasos</h2>
         <p class="section-sub" style="margin:0 auto;">Sin cuenta obligatoria para cotizar. Respondemos dentro de las 24 horas hábiles con precio, disponibilidad y plazos de entrega.</p>
       </div>
 
-      <div class="steps-grid">
+      <div class="steps-grid reveal">
         <div class="step" data-num="01">
           <div class="step-num">Paso 01</div>
           <div class="step-icon">
@@ -1182,7 +1486,7 @@
       <h2 class="section-title">Industrias y aplicaciones</h2>
       <p class="section-sub">Más de 38 años abasteciendo empresas industriales, electrónica profesional y proyectos de alta demanda en Argentina y el exterior.</p>
 
-      <div class="industries-grid">
+      <div class="industries-grid stagger">
 
         <div class="industry-card">
           <div class="industry-icon">
@@ -1239,39 +1543,78 @@
   <!-- ── Brands ─────────────────────────────────────────────────── -->
   <section class="brands" id="marcas">
     <div class="container">
-      <div class="section-header">
-        <div class="section-label" style="display:block;text-align:center;">Marcas que representamos</div>
+      <div class="section-header reveal">
+        <div class="section-label" style="margin-left:auto;margin-right:auto;">Marcas que representamos</div>
         <h2 class="section-title" style="text-align:center;">Fabricantes líderes mundiales</h2>
         <p class="section-sub" style="text-align:center;margin:8px auto 0;">Importadores directos de los principales fabricantes de componentes electrónicos a nivel global.</p>
       </div>
-      <div class="brands-strip">
-        <span class="brand-pill featured-brand">Vishay</span>
-        <span class="brand-pill featured-brand">Mitsubishi</span>
-        <span class="brand-pill featured-brand">Texas Instruments</span>
-        <span class="brand-pill featured-brand">Microchip</span>
-        <span class="brand-pill featured-brand">NXP</span>
-        <span class="brand-pill featured-brand">Toshiba</span>
-        <span class="brand-pill featured-brand">Analog Devices</span>
-        <span class="brand-pill">Semikron</span>
-        <span class="brand-pill">IXYS</span>
-        <span class="brand-pill">Powersem</span>
-        <span class="brand-pill">ON Semiconductor</span>
-        <span class="brand-pill">Philips</span>
-        <span class="brand-pill">Intel</span>
-        <span class="brand-pill">Atmel</span>
-        <span class="brand-pill">FTDI Chip</span>
-        <span class="brand-pill">Lattice</span>
-        <span class="brand-pill">Holtek</span>
-        <span class="brand-pill">Winstar</span>
-        <span class="brand-pill">Fordata</span>
-        <span class="brand-pill">Dinkle</span>
-        <span class="brand-pill">3M</span>
-        <span class="brand-pill">Xinya</span>
-        <span class="brand-pill">Dallas</span>
-        <span class="brand-pill">Harris</span>
-        <span class="brand-pill">Apex</span>
-        <span class="brand-pill">Motorola</span>
-        <span class="brand-pill">National Semiconductor</span>
+    </div>
+
+    <!-- Two-row infinite marquee (full-bleed) -->
+    <div class="brands-marquee reveal">
+      <div class="brands-row">
+        <div class="brands-track">
+          <span class="brand-pill featured-brand">Vishay</span>
+          <span class="brand-pill featured-brand">Mitsubishi</span>
+          <span class="brand-pill featured-brand">Texas Instruments</span>
+          <span class="brand-pill featured-brand">Microchip</span>
+          <span class="brand-pill featured-brand">NXP</span>
+          <span class="brand-pill featured-brand">Toshiba</span>
+          <span class="brand-pill featured-brand">Analog Devices</span>
+          <span class="brand-pill">Semikron</span>
+          <span class="brand-pill">IXYS</span>
+          <span class="brand-pill">Powersem</span>
+          <span class="brand-pill">ON Semiconductor</span>
+          <span class="brand-pill">Philips</span>
+          <span class="brand-pill">Intel</span>
+          <!-- duplicate for seamless loop -->
+          <span class="brand-pill featured-brand" aria-hidden="true">Vishay</span>
+          <span class="brand-pill featured-brand" aria-hidden="true">Mitsubishi</span>
+          <span class="brand-pill featured-brand" aria-hidden="true">Texas Instruments</span>
+          <span class="brand-pill featured-brand" aria-hidden="true">Microchip</span>
+          <span class="brand-pill featured-brand" aria-hidden="true">NXP</span>
+          <span class="brand-pill featured-brand" aria-hidden="true">Toshiba</span>
+          <span class="brand-pill featured-brand" aria-hidden="true">Analog Devices</span>
+          <span class="brand-pill" aria-hidden="true">Semikron</span>
+          <span class="brand-pill" aria-hidden="true">IXYS</span>
+          <span class="brand-pill" aria-hidden="true">Powersem</span>
+          <span class="brand-pill" aria-hidden="true">ON Semiconductor</span>
+          <span class="brand-pill" aria-hidden="true">Philips</span>
+          <span class="brand-pill" aria-hidden="true">Intel</span>
+        </div>
+      </div>
+      <div class="brands-row">
+        <div class="brands-track reverse">
+          <span class="brand-pill">Atmel</span>
+          <span class="brand-pill">FTDI Chip</span>
+          <span class="brand-pill">Lattice</span>
+          <span class="brand-pill">Holtek</span>
+          <span class="brand-pill">Winstar</span>
+          <span class="brand-pill">Fordata</span>
+          <span class="brand-pill">Dinkle</span>
+          <span class="brand-pill">3M</span>
+          <span class="brand-pill">Xinya</span>
+          <span class="brand-pill">Dallas</span>
+          <span class="brand-pill">Harris</span>
+          <span class="brand-pill">Apex</span>
+          <span class="brand-pill">Motorola</span>
+          <span class="brand-pill">National Semiconductor</span>
+          <!-- duplicate -->
+          <span class="brand-pill" aria-hidden="true">Atmel</span>
+          <span class="brand-pill" aria-hidden="true">FTDI Chip</span>
+          <span class="brand-pill" aria-hidden="true">Lattice</span>
+          <span class="brand-pill" aria-hidden="true">Holtek</span>
+          <span class="brand-pill" aria-hidden="true">Winstar</span>
+          <span class="brand-pill" aria-hidden="true">Fordata</span>
+          <span class="brand-pill" aria-hidden="true">Dinkle</span>
+          <span class="brand-pill" aria-hidden="true">3M</span>
+          <span class="brand-pill" aria-hidden="true">Xinya</span>
+          <span class="brand-pill" aria-hidden="true">Dallas</span>
+          <span class="brand-pill" aria-hidden="true">Harris</span>
+          <span class="brand-pill" aria-hidden="true">Apex</span>
+          <span class="brand-pill" aria-hidden="true">Motorola</span>
+          <span class="brand-pill" aria-hidden="true">National Semiconductor</span>
+        </div>
       </div>
     </div>
   </section>
@@ -1404,6 +1747,11 @@
     </div>
   </footer>
 
+  <!-- Floating WhatsApp CTA — appears after hero -->
+  <a href="https://wa.me/541149317898" class="fab" id="fab" aria-label="Escribinos por WhatsApp" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+
   <script>
     // Currency toggle
     document.querySelectorAll('.currency-btn').forEach(btn => {
@@ -1412,13 +1760,60 @@
         btn.classList.add('active');
       });
     });
-    // Smooth scroll for nav links
+
+    // Mobile menu toggle
+    const burger = document.getElementById('navBurger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (burger) {
+      burger.addEventListener('click', () => {
+        const open = burger.classList.toggle('open');
+        mobileMenu.classList.toggle('open', open);
+        burger.setAttribute('aria-expanded', open);
+      });
+      mobileMenu.querySelectorAll('a').forEach(a =>
+        a.addEventListener('click', () => {
+          burger.classList.remove('open');
+          mobileMenu.classList.remove('open');
+        })
+      );
+    }
+
+    // Smooth scroll for in-page links
     document.querySelectorAll('a[href^="#"]').forEach(a => {
       a.addEventListener('click', e => {
-        const target = document.querySelector(a.getAttribute('href'));
+        const href = a.getAttribute('href');
+        if (href === '#') return;
+        const target = document.querySelector(href);
         if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       });
     });
+
+    // Reveal-on-scroll via IntersectionObserver
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal, .stagger').forEach(el => io.observe(el));
+
+    // Shrink/elevate navbar on scroll
+    const nav = document.querySelector('.navbar');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Floating action button reveal after hero
+    const fab = document.getElementById('fab');
+    if (fab) {
+      const fabIo = new IntersectionObserver(([e]) => {
+        fab.classList.toggle('show', !e.isIntersecting);
+      }, { threshold: 0 });
+      const hero = document.querySelector('.hero');
+      if (hero) fabIo.observe(hero);
+    }
   </script>
 
 </body>
