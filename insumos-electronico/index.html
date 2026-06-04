@@ -7,22 +7,24 @@
   <meta name="description" content="Importadores directos de componentes electrónicos con más de 30.000 productos en stock. Diodos, transistores, capacitores, circuitos integrados y más. Envíos a todo el país.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
   <style>
     /* ── Variables ─────────────────────────────────────────────────── */
     :root {
-      --blue:        #1D4ED8;
-      --blue-dark:   #1E3A8A;
-      --blue-light:  #DBEAFE;
-      --blue-mid:    #3B82F6;
-      --navy:        #0F172A;
-      --body:        #334155;
-      --muted:       #64748B;
-      --muted-lt:    #94A3B8;
+      /* Paleta tomada de insumoselectronicossrl.com.ar
+         #34749E botones/CTA · #4A8EFF acento brillante · #6C757D gris */
+      --blue:        #34749E;
+      --blue-dark:   #285A7C;
+      --blue-light:  #E3EDF5;
+      --blue-mid:    #4A8EFF;
+      --navy:        #16323F;
+      --body:        #3A4750;
+      --muted:       #6C757D;
+      --muted-lt:    #9AA4AD;
       --border:      #E2E8F0;
       --border-dark: #CBD5E1;
-      --bg:          #F8FAFC;
+      --bg:          #F5F5F5;
       --white:       #FFFFFF;
       --yellow:      #F59E0B;
       --yellow-lt:   #FEF3C7;
@@ -30,8 +32,8 @@
       --green-lt:    #D1FAE5;
       --red:         #EF4444;
 
-      --font-display: 'Barlow Condensed', Impact, sans-serif;
-      --font-body:    'DM Sans', -apple-system, sans-serif;
+      --font-display: 'Overpass', Impact, sans-serif;
+      --font-body:    'Overpass', -apple-system, sans-serif;
       --font-mono:    'IBM Plex Mono', 'DM Mono', ui-monospace, monospace;
 
       --r:    6px;
@@ -44,8 +46,8 @@
       --shadow-blue: 0 12px 32px rgba(29,78,216,.18);
 
       /* Fine blueprint/PCB grid — two scales layered */
-      --circuit-grid: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231D4ED8' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M0 20h40M20 0v40'/%3E%3C/g%3E%3C/svg%3E");
-      --blueprint: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231D4ED8' stroke-opacity='0.05'%3E%3Cpath stroke-width='0.5' d='M0 10h80M0 20h80M0 30h80M0 40h80M0 50h80M0 60h80M0 70h80M10 0v80M20 0v80M30 0v80M40 0v80M50 0v80M60 0v80M70 0v80'/%3E%3Cpath stroke-width='1' stroke-opacity='0.08' d='M0 40h80M40 0v80'/%3E%3C/g%3E%3C/svg%3E");
+      --circuit-grid: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2334749E' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M0 20h40M20 0v40'/%3E%3C/g%3E%3C/svg%3E");
+      --blueprint: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2334749E' stroke-opacity='0.05'%3E%3Cpath stroke-width='0.5' d='M0 10h80M0 20h80M0 30h80M0 40h80M0 50h80M0 60h80M0 70h80M10 0v80M20 0v80M30 0v80M40 0v80M50 0v80M60 0v80M70 0v80'/%3E%3Cpath stroke-width='1' stroke-opacity='0.08' d='M0 40h80M40 0v80'/%3E%3C/g%3E%3C/svg%3E");
       /* Subtle grain for depth */
       --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
     }
